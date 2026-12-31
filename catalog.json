@@ -143,6 +143,24 @@
       "preserve_paths": [
         "60s.ini"
       ]
+    },
+    {
+      "id": "com.netease.music",
+      "version": "1.0.0",
+      "name": "网易云音乐",
+      "size": 2601440,
+      "sha256": "32888997e032e1da0deb34ac5239b965324d03b35daa3b76b8277efc8cb3a17d",
+      "date": "2027-01-01",
+      "author": "Telegram群友",
+      "description": "词典笔网易云音乐客户端",
+      "models": [
+        "YDP02X"
+      ],
+      "source": "Telegram",
+      "changelog": "首次上架。移除了自带字体，使用系统自带微软雅黑。\n打开个人中心，使用浏览器打开 http://<词典笔IP>:8667/verify.html 以填写网易云音乐 Cookies。\n下载的音乐将保存到 /userdisk/Music/netease",
+      "preserve_paths": [
+        "cookies.json"
+      ]
     }
   ]
 }
