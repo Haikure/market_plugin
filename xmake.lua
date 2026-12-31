@@ -1,0 +1,28 @@
+add_rules("mode.release", "mode.debug", "mode.releasedbg")
+set_languages("cxx17")
+set_warnings("all")
+set_exceptions("cxx")
+
+add_requires("zlib v1.3.2", {system = false, configs = {pic = true, shared = false}})
+
+target("market_plugin")
+    add_rules("qt.shared")
+    add_files("src/*.cpp", "src/MarketService.h")
+    add_includedirs("src")
+    add_frameworks("QtCore", "QtGui", "QtNetwork", "QtQml")
+    add_syslinks("dl", "pthread")
+    add_shflags("-Wl,--no-undefined", {force = true})
+    add_packages("zlib")
+    on_load(function (target)
+        import("core.base.json")
+        local metadata = json.loadfile(path.join(os.projectdir(), "metadata.json"))
+        target:add("defines", 'MARKET_VERSION="' .. metadata.version .. '"')
+    end)
+    on_config(function (target)
+        target:set("rpathdirs", {})
+    end)
+    if is_mode("release") then
+        set_strip("all")
+        set_optimize("smallest")
+    end
+target_end()

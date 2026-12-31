@@ -1,0 +1,78 @@
+name: 请求收录插件
+description: 请求将插件加入 PenMods 插件市场。
+title: "[收录] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请填写插件信息，供维护者审核收录。提交前请阅读 [插件打包要求](https://github.com/Haikure/market_plugin/blob/main/CONTRIBUTING.md#打包要求)。
+
+        安装包可以直接上传 ZIP，也可以提供下载链接。使用宿主默认图标的插件无需另外制作列表图标。
+  - type: input
+    id: plugin-name
+    attributes:
+      label: 插件名称
+      placeholder: 插件的显示名称
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 插件简介
+      description: 简要介绍插件的主要功能和使用场景。
+    validations:
+      required: true
+  - type: textarea
+    id: package
+    attributes:
+      label: 插件安装包
+      description: 拖拽或点击上传 ZIP，或粘贴可访问的下载链接。GitHub 单个 ZIP 附件上限为 25 MB，超过时请提供下载链接。
+      placeholder: 上传插件 ZIP 或填写下载链接，并注明插件版本。
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: 插件作者
+      description: 填写插件作者的名称。
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 源码或发行来源
+      description: 提供源码仓库、发行页面或其他可核实的来源；没有公开链接时请说明获取方式。
+    validations:
+      required: true
+  - type: dropdown
+    id: models
+    attributes:
+      label: 适用机型
+      description: 只选择插件实际支持的机型，可多选。
+      multiple: true
+      options:
+        - YDP02X
+        - YDP03X
+    validations:
+      required: true
+  - type: input
+    id: min-penmods
+    attributes:
+      label: 最低 PenMods 版本（选填）
+      description: 插件对宿主版本有要求时填写。
+      placeholder: "例如：2.7.7"
+  - type: textarea
+    id: changelog
+    attributes:
+      label: 更新说明（选填）
+      description: 更新已收录的插件时，请说明本次版本的主要变化。
+  - type: textarea
+    id: preserve-paths
+    attributes:
+      label: 更新时需要保留的数据（选填）
+      description: 填写相对于插件目录的文件或目录路径，每行一项；例如 config.json 或 data/。这些声明仅用于更新时保留用户数据。
+  - type: textarea
+    id: icon-and-notes
+    attributes:
+      label: 列表图标与补充说明（选填）
+      description: 可上传自定义 PNG 列表图标（宽高各不超过 512 像素，大小不超过 512 KiB），或补充截图、注意事项等。使用宿主默认图标时无需另外提供图标。

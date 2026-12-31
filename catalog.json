@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "plugins": [
+    {
+      "id": "com.bilipocket.player",
+      "version": "2.0.0",
+      "date": "2026-12-25",
+      "name": "笔里哔哩",
+      "size": 1172860,
+      "sha256": "30a3e7d253c5d39054c53cd17daafc745c4062f26088a5c057061882d6ea2cea",
+      "models": [
+        "YDP02X",
+        "YDP03X"
+      ],
+      "author": "BiliPocket",
+      "source": "https://github.com/Haikure/BiliPocket",
+      "description": "为有道词典笔 2/3 代触摸屏设计的哔哩哔哩客户端",
+      "preserve_paths": [
+        "cookies.json",
+        ".downloads/"
+      ],
+      "changelog": "适配二代和三代屏幕。后端改为在插件进程内运行，新增每周必看、播放线路测速和详情页下载进度，未登录也可浏览部分热门评论。\n支持市场清单数据保留声明的市场版本会在更新时自动保留 cookies.json 和 .downloads/，保留登录信息与下载进度。"
+    },
+    {
+      "id": "hole_plugin",
+      "version": "0.1.10",
+      "date": "2026-12-28",
+      "name": "Hole",
+      "size": 6079076,
+      "sha256": "ff75f702a9c90c369391d27c3da0af7329fdd9e37e3fe954c75ced70ae887d70",
+      "models": [
+        "YDP02X"
+      ],
+      "author": "Haikure",
+      "source": "https://github.com/Haikure/hole",
+      "description": "通过 P2P 建立设备间的 QUIC 连接，实现跨网络的 TCP / UDP 服务映射。",
+      "preserve_paths": [
+        "config.json",
+        ".state/",
+        "exports/"
+      ],
+      "changelog": "首次上架。通过房间配对设备，使用 P2P 打洞建立 QUIC 连接，将远端的 TCP / UDP 服务映射到本地；直连失败时可按配置使用中继。支持查看线路状态、NAT 检测与打洞记录，也可让核心在后台保持连接，并在重新打开插件时接管。\n更新时保留配置、状态数据和导出记录。后台运行默认关闭；卸载或更换插件目录前请先停止连接。"
+    },
+    {
+      "id": "words_plugin",
+      "version": "1.1.0",
+      "date": "2026-12-28",
+      "name": "背单词",
+      "size": 7846321,
+      "sha256": "e44a57902060feefbb9e2f06e05c955eee689304d4a72ef8c5755f4517655030",
+      "models": [
+        "YDP02X"
+      ],
+      "author": "Haikure",
+      "source": "https://github.com/Haikure/words_plugin",
+      "description": "支持自定义词库、FSRS-6 间隔复习和学习统计的单词记忆插件。",
+      "preserve_paths": [
+        "userdata/",
+        "dicts/"
+      ],
+      "changelog": "首次上架。支持多词库切换、FSRS-6 间隔复习、翻卡学习、自由练习、易忘词统计和学习热力图，学习与练习均可断点恢复。\n更新时保留 userdata/ 中的学习记录、设置和统计，以及 dicts/ 中的词库；同名词库沿用本地版本。"
+    },
+    {
+      "id": "shell_plugin",
+      "version": "2.0.0",
+      "date": "2026-12-28",
+      "name": "Shell",
+      "size": 9851936,
+      "sha256": "5716af051caaf4b0a45626cc7003a2e7f7bde5f4a426e62fce160e007682377b",
+      "models": [
+        "YDP02X"
+      ],
+      "author": "Haikure",
+      "description": "为 YDP02X 提供支持触摸输入、中文显示和多会话管理的本地 Shell 终端。",
+      "changelog": "首次上架。支持 ANSI 颜色、256 色与真彩色、2,000 行滚动历史、适屏与 80 列显示，提供触摸键盘、中文输入、多会话管理和内置等宽字体。\n离开插件页面后保留会话和输出；更新插件需重启宿主，现有终端会话会结束。",
+      "source": "https://github.com/Haikure/shell_plugin"
+    },
+    {
+      "id": "com.game.minesweeper",
+      "version": "1.0.0",
+      "date": "2026-12-28",
+      "name": "扫雷",
+      "size": 13737,
+      "sha256": "982d0087dc87275de7fcda7e7e6c015edb47470f9e786b77bb5eb2eb845fed71",
+      "models": [
+        "YDP02X"
+      ],
+      "author": "姓胡的胡萝卜 & DeepSeek",
+      "source": "Telegram",
+      "description": "经典扫雷游戏",
+      "changelog": "首次上架。支持普通、中等、高难与自定义难度，提供翻开、标记、棋盘缩放和拖动、计时及未完成对局恢复。"
+    },
+    {
+      "id": "com.penmods.brightness",
+      "version": "1.0.1",
+      "date": "2026-12-28",
+      "name": "亮度",
+      "size": 3013,
+      "sha256": "0b4fbba0ee77e92fa70d0355be39b32c1fad792543812f5df96ddc4ab044b06f",
+      "models": [
+        "YDP02X"
+      ],
+      "author": "Telegram群友",
+      "description": "直接调背光 1-255，可细调夜间亮度，并写入开机配置持久保存",
+      "changelog": "首次上架。支持 1–255 背光调节、预设档位和精细调整，保存后重启保持。修复低于 15 的亮度在点击屏幕后被系统恢复的问题；离开页面时立即保存最后一次调节。",
+      "source": "Telegram"
+    },
+    {
+      "id": "com.fanqie.reader",
+      "version": "1.1.0",
+      "date": "2026-12-30",
+      "name": "笔上番茄",
+      "size": 1007060,
+      "sha256": "833852ef53bba7edc09be2dbdca92b7191e43d61aa8ce71386d22b3f02a2a1da",
+      "models": [
+        "YDP02X",
+        "YDP03X"
+      ],
+      "author": "Haikure",
+      "description": "在词典笔上阅读番茄小说、白鸟社轻小说和漫画，可按章节下载，离线时也能从上次读到的位置继续阅读。登录使用 bainiaoshe.com Cookies",
+      "changelog": "支持按章节下载小说和漫画。漫画下载可展开查看每章已保存的图片数，暂停后可接着下载。保存首章正文或首张漫画图片后，书籍就会出现在书架上。",
+      "source": "Telegram",
+      "preserve_paths": [
+        "data/",
+        "config/bainiaoshe.json"
+      ]
+    },
+    {
+      "id": "com.markdown.60s",
+      "version": "2.0.0",
+      "name": "60s",
+      "size": 97265,
+      "sha256": "05255062611cb7cd0334b676c07c8e603aa91beda8ac47e279042812688d64b9",
+      "date": "2026-12-31",
+      "author": "Haikure",
+      "description": "每天 60 秒读懂世界，浏览热榜、生活资讯与随身工具。",
+      "models": [
+        "YDP02X",
+        "YDP03X"
+      ],
+      "source": "https://github/Haikure/60s_plugin",
+      "changelog": "更新全新UI，覆盖更多功能，强烈建议自部署服务 vikiboos/60s，内置默认官方服务存在验证速率限制与防滥用，自建议部署以获得更好的体验",
+      "preserve_paths": [
+        "60s.ini"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+name: Build and release PenMods Market
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      QT_SELECT: qt5
+    outputs:
+      asset: ${{ steps.verify.outputs.asset }}
+      sha256: ${{ steps.verify.outputs.sha256 }}
+      version: ${{ steps.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install host tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            binutils curl g++ make patch pkg-config python3-pil \
+            qtchooser qtbase5-dev-tools qtdeclarative5-dev-tools
+
+      - name: Validate the catalog and listed packages
+        run: /usr/bin/python3 scripts/catalog.py
+
+      - uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: '3.0.9'
+
+      - uses: goto-bus-stop/setup-zig@v2
+        with:
+          version: '0.15.2'
+
+      - name: Cache cross-compiled dependencies
+        uses: actions/cache@v5
+        with:
+          path: ~/.xmake/packages
+          key: linux-arm64-qt5152-xmake309-zig0152-${{ hashFiles('xmake.lua') }}
+
+      - name: Prepare Qt 5.15.2 and configure the ARM64 build
+        shell: bash
+        env:
+          QT_URL: https://github.com/Redbeanw44602/aarch64-linux-qt-5.15.2/releases/download/5.15.2/aarch64-linux-qt-5.15.2.tar.gz
+          QT_SHA256: 84355c2cd477842026f046f4a720bb1ca90569d2ef8ff9c01ddfa79e0b725405
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/qt.tar.gz"
+          qt="$RUNNER_TEMP/qt"
+          curl -fsSL --retry 3 -o "$archive" "$QT_URL"
+          echo "$QT_SHA256  $archive" | sha256sum --check
+          mkdir -p "$qt"
+          tar -xzf "$archive" -C "$qt"
+          g++ -std=c++17 -DPREFIX="\"$qt\"" -o "$qt/bin/qmake" "$qt/bin/qmake.cpp"
+          "$qt/bin/moc" -v
+          export PATH="$qt/bin:$PATH"
+          echo "$qt/bin" >> "$GITHUB_PATH"
+          xmake f -c -y -p linux -a arm64-v8a -m release \
+            --toolchain=zigcc --cross=aarch64-linux-gnu.2.27 --qt="$qt" --ccache=n
+
+      - name: Build and package the market
+        run: bash package.sh
+
+      - name: Verify the market ZIP, license and plugin ABI
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_package.py | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: market-package
+          path: ${{ steps.verify.outputs.asset }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+  release:
+    needs: build
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out release notes from the tagged commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: /CHANGELOG.md
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: market-package
+          path: release-assets
+
+      - name: Verify release notes and downloaded ZIP
+        id: verify
+        shell: bash
+        env:
+          ASSET_PATH: ${{ needs.build.outputs.asset }}
+          EXPECTED_SHA256: ${{ needs.build.outputs.sha256 }}
+          EXPECTED_TAG: v${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_NAME" != "$EXPECTED_TAG" ]]; then
+            echo "Expected tag $EXPECTED_TAG for this package, got $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          grep -q '[^[:space:]]' CHANGELOG.md || {
+            echo 'CHANGELOG.md is missing or empty' >&2
+            exit 1
+          }
+          asset="release-assets/${ASSET_PATH##*/}"
+          shopt -s nullglob dotglob
+          files=(release-assets/*)
+          [[ ${#files[@]} -eq 1 && -f "$asset" && -s "$asset" ]] || {
+            echo "Expected exactly one asset: $asset" >&2
+            exit 1
+          }
+          echo "$EXPECTED_SHA256  $asset" | sha256sum --check
+          echo "asset=$asset" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          body_path: CHANGELOG.md
+          generate_release_notes: false
+          fail_on_unmatched_files: true
+          files: ${{ steps.verify.outputs.asset }}

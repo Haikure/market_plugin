@@ -1,0 +1,7 @@
+.xmake/
+build/
+dist/
+tests/
+*.user
+__pycache__/
+*.pyc
