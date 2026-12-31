@@ -13,6 +13,7 @@
 #include <QUrl>
 #include <algorithm>
 #include <stdexcept>
+#include <sys/stat.h>
 
 namespace market {
 namespace {
@@ -118,6 +119,10 @@ SafeZip::SafeZip(const QString& path, const QString& sha256, OperationControl co
         const quint32 fileType = unixMode & 0170000;
         if (fileType && fileType != (directory ? 0040000 : 0100000))
             throw std::runtime_error("ZIP 不允许软链接或特殊文件");
+        const auto creator = read16(m_bytes, cursor + 4) >> 8;
+        std::optional<quint16> permissions;
+        if ((creator == 3 || creator == 19) && unixMode) // Unix or macOS mode present
+            permissions = unixMode & 0777;
         if (directory && size) throw std::runtime_error("ZIP 目录条目包含数据");
 
         if (quint64(localOffset) + 30 > centralOffset || read32(m_bytes, localOffset) != LocalSignature ||
@@ -136,7 +141,7 @@ SafeZip::SafeZip(const QString& path, const QString& sha256, OperationControl co
         dataRanges.append({localOffset, quint64(dataOffset) + compressed});
         expandedTotal += size;
         if (expandedTotal > MaxExpanded) throw std::runtime_error("ZIP 解压后超过 512 MiB");
-        m_entries.append({name, crc, compressed, size, dataOffset, method, directory});
+        m_entries.append({name, crc, compressed, size, dataOffset, method, directory, permissions});
         cursor = recordEnd;
     }
     if (cursor != end) throw std::runtime_error("ZIP 中央目录长度不匹配");
@@ -264,7 +269,9 @@ QString SafeZip::extract(const QString& stagingRoot, const QString& id, const QS
 
     const auto output = stagingRoot + "/" + folder;
     if (!QDir(stagingRoot).mkdir(folder)) throw std::runtime_error("无法创建插件暂存目录");
+    QVector<const Entry*> directories;
     for (const auto& e : m_entries) {
+        if (e.directory && e.permissions) directories.append(&e);
         if (e.directory && e.name == prefix) continue;
         control.checkpoint();
         const QString rel = e.name.mid(prefix.size());
@@ -279,12 +286,24 @@ QString SafeZip::extract(const QString& stagingRoot, const QString& id, const QS
         if (!f.open(QIODevice::WriteOnly | QIODevice::NewOnly)) throw std::runtime_error("无法创建插件文件");
         write(e, f);
         if (!f.flush()) throw std::runtime_error("写入插件失败");
+        if (e.permissions && ::fchmod(f.handle(), *e.permissions) != 0)
+            throw std::runtime_error("无法恢复插件文件权限");
     }
     if (!so.isEmpty()) {
         QFile f(output + "/" + so);
         if (!f.open(QIODevice::ReadOnly)) throw std::runtime_error("无法读取插件共享库");
         if (!isAarch64SharedLibraryHeader(f.read(64)))
             throw std::runtime_error("插件需要 AArch64 共享库");
+    }
+    // Apply restrictive directory modes only after their descendants are complete.
+    std::sort(directories.begin(), directories.end(), [](const Entry* a, const Entry* b) {
+        return a->name.size() > b->name.size();
+    });
+    for (const auto* dir : directories) {
+        control.checkpoint();
+        const auto path = QFile::encodeName(output + "/" + dir->name.mid(prefix.size()));
+        if (::chmod(path.constData(), *dir->permissions) != 0)
+            throw std::runtime_error("无法恢复插件目录权限");
     }
     return folder;
 }

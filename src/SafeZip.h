@@ -4,6 +4,7 @@
 
 #include <QFile>
 #include <QVector>
+#include <optional>
 
 namespace market {
 constexpr int MaxArchive = 95 * 1024 * 1024;
@@ -27,6 +28,7 @@ private:
         quint32 crc, compressedSize, size, dataOffset;
         quint16 method;
         bool directory;
+        std::optional<quint16> permissions;
     };
     void write(const Entry& entry, QIODevice& destination) const;
     quint64 expandedTotal = 0;
