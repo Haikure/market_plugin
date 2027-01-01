@@ -176,6 +176,21 @@
       ],
       "source": "Telegram",
       "changelog": "首次上架。改进了群友之前上次的2048插件"
+    },
+    {
+      "id": "com.penmods.reader",
+      "version": "1.0.0",
+      "name": "TXT 阅读",
+      "size": 16265,
+      "sha256": "c61ac07594d160b4c11deaaf75418ac7c159e500f55d350814784a562ba5e0f9",
+      "date": "2027-01-01",
+      "author": "Telegram群友",
+      "description": "护眼 TXT 电子书阅读器，章节目录、阅读记忆、字号可调",
+      "models": [
+        "YDP02X"
+      ],
+      "source": "Telegram",
+      "changelog": "首次上架。\n需注意书架来源在 /userdisk/Music 下。"
     }
   ]
 }
