@@ -14,6 +14,9 @@ Item {
     property bool closing: false
     property int duration: 4200
     property real dragX: 0
+    property real exitX: 0
+    property real exitProgress: 0
+    property real displayOpacity: active && !suspended && (busy || message.length > 0) ? 1 : 0
     readonly property bool open: active && !suspended && !closing && (busy || message.length > 0)
     readonly property bool indeterminate: busy && progress < 0
     readonly property int percentage: Math.floor(Math.max(0, Math.min(1, progress)) * 100)
@@ -22,19 +25,17 @@ Item {
     signal dismissed()
     signal cancelRequested()
     height: busy ? (theme.wide ? 64 : 54) : Math.max(theme.wide ? 48 : 42, title.implicitHeight + topInset * 2)
-    opacity: open ? 1 : 0
-    visible: active && (open || opacity > 0.001)
-    Behavior on opacity { NumberAnimation { duration: 160 } }
+    opacity: displayOpacity * (1 - exitProgress) * Math.max(0, 1 - Math.abs(dragX) / Math.max(1, width))
+    visible: active && (open || closing || displayOpacity > 0.001)
+    Behavior on displayOpacity { NumberAnimation { duration: 160 } }
     Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-    transform: Translate {
-        y: notice.open ? 0 : 12
-        Behavior on y { NumberAnimation { duration: theme.normal; easing.type: Easing.OutCubic } }
-    }
 
-    function dismiss() {
+    function dismiss(swiped) {
         if (!open || busy) return
+        returnToRest.stop()
+        exitX = swiped ? Math.sign(dragX) * Math.max(width, Math.abs(dragX)) : dragX
         closing = true
-        closeDelay.restart()
+        exitAnimation.start()
     }
     Timer {
         id: expiry
@@ -43,26 +44,32 @@ Item {
         running: notice.open && !notice.busy && notice.opacity >= 1 && !gesture.pressed
         onTriggered: notice.dismiss()
     }
-    Timer {
-        id: closeDelay
-        interval: theme.normal
-        onTriggered: notice.dismissed()
+    NumberAnimation {
+        id: exitAnimation
+        target: notice; property: "exitProgress"; to: 1
+        duration: 160; easing.type: Easing.OutQuad
+        onFinished: notice.dismissed()
+    }
+    NumberAnimation {
+        id: returnToRest
+        target: notice; property: "dragX"; to: 0
+        duration: theme.fast; easing.type: Easing.OutCubic
     }
 
     Item {
-        anchors.fill: parent
-        transform: Translate { x: notice.dragX }
-        opacity: Math.max(0.2, 1 - Math.abs(notice.dragX) / Math.max(1, width))
+        x: notice.dragX + (notice.exitX - notice.dragX) * notice.exitProgress
+        width: notice.width; height: notice.height + 8
+        layer.enabled: notice.opacity > 0 && notice.opacity < 1
         Rectangle {
-            x: 1; y: 6; width: parent.width - 2; height: parent.height + 2
+            x: 1; y: 6; width: parent.width - 2; height: notice.height + 2
             radius: theme.wide ? 18 : 14; color: "#18000000"
         }
         Rectangle {
-            x: 2; y: 4; width: parent.width - 4; height: parent.height
+            x: 2; y: 4; width: parent.width - 4; height: notice.height
             radius: theme.wide ? 17 : 13; color: "#40000000"
         }
         Rectangle {
-            anchors.fill: parent
+            width: parent.width; height: notice.height
             radius: theme.wide ? 16 : 12
             color: notice.failure ? theme.dangerTint : theme.raised
             border.color: notice.failure ? "#69404B" : "#3A3C45"
@@ -133,21 +140,26 @@ Item {
         preventStealing: true
         property real startX: 0
         property real startY: 0
+        property real startOffset: 0
         property bool moved: false
         function updateDrag(pointerX, pointerY) {
             var dx = pointerX - startX
             var dy = pointerY - startY
             if (Math.max(Math.abs(dx), Math.abs(dy)) > 8) moved = true
-            notice.dragX = moved && Math.abs(dx) > Math.abs(dy) ? dx : 0
+            if (moved) notice.dragX = Math.abs(dx) > Math.abs(dy) ? startOffset + dx : 0
         }
-        onPressed: { startX = mouse.x; startY = mouse.y; moved = false }
+        onPressed: {
+            returnToRest.stop()
+            startX = mouse.x; startY = mouse.y
+            startOffset = notice.dragX; moved = false
+        }
         onPositionChanged: if (pressed) updateDrag(mouse.x, mouse.y)
         onReleased: {
             updateDrag(mouse.x, mouse.y)
-            if (Math.abs(notice.dragX) >= 36) notice.dismiss()
-            else notice.dragX = 0
+            if (moved && Math.abs(notice.dragX) >= 36) notice.dismiss(true)
+            else if (notice.dragX !== 0) returnToRest.start()
         }
-        onCanceled: notice.dragX = 0
+        onCanceled: if (!notice.closing) returnToRest.start()
         onClicked: if (!moved && !notice.busy) notice.dismiss()
     }
 }
