@@ -191,6 +191,21 @@
       ],
       "source": "Telegram",
       "changelog": "首次上架。\n需注意书架来源在 /userdisk/Music 下。"
+    },
+    {
+      "id": "com.penmods.history",
+      "version": "1.0.0",
+      "name": "历史背诵",
+      "size": 179373,
+      "sha256": "fba7f92c025d2c91c703e112805034ceebd12794107d37f7b2b22f66b1bdc48a",
+      "date": "2027-01-01",
+      "author": "Telegram群友",
+      "description": "浙江高中历史高考考点背诵，含填空与选择题",
+      "models": [
+        "YDP02X"
+      ],
+      "source": "Telegram",
+      "changelog": "首次上架。"
     }
   ]
 }
