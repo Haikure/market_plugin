@@ -161,6 +161,21 @@
       "preserve_paths": [
         "cookies.json"
       ]
+    },
+    {
+      "id": "com.game.2048",
+      "version": "2.0.0",
+      "name": "2048",
+      "size": 22629,
+      "sha256": "c71c12d087db8dac050c856a675d6af7cebebbbc7c5cb7c77d93321685e63720",
+      "date": "2027-01-01",
+      "author": "Telegram群友",
+      "description": "2048小游戏。\n滑动操作：在棋盘上上下左右滑动即可移动；支持撤销(30步)、最高分、胜利后继续挑战、自动存档",
+      "models": [
+        "YDP02X"
+      ],
+      "source": "Telegram",
+      "changelog": "首次上架。改进了群友之前上次的2048插件"
     }
   ]
 }
