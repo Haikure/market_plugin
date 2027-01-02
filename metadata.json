@@ -1,7 +1,7 @@
 {
   "id": "com.penmods.market",
   "name": "插件市场",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "PenMods Community",
   "description": "浏览、安装和更新 PenMods 插件。",
   "main_qml": "qml/Main.qml",
